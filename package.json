@@ -1,8 +1,7 @@
 {
-  "name": "rili-mongol",
-  "version": "1.0.0",
+  "name": "calendar-mongol",
+  "version": "1.1.0",
   "description": "蒙古文日历 · Gregorian and Chinese lunar dates in traditional Mongolian for JavaScript and TypeScript",
-  "private": true,
   "type": "module",
   "engines": {
     "node": ">=18"
@@ -18,12 +17,14 @@
       "types": "./src/grammar.d.ts",
       "default": "./src/grammar.js"
     },
-    "./locale.json": "./locale.json"
+    "./locale.json": "./locale.json",
+    "./style.css": "./style.css"
   },
   "files": [
     "src",
     "locale.json",
-    "README.md"
+    "README.md",
+    "style.css"
   ],
   "scripts": {
     "sync": "node scripts/generate.js",
@@ -44,5 +45,18 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/TsogdelgerBalnuud/calendar-mongol.git"
+  },
+  "keywords": [
+    "mongolian",
+    "traditional-mongolian",
+    "mn-Mong-CN",
+    "chinese-lunar-calendar",
+    "calendar",
+    "i18n",
+    "vertical-text"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   }
 }

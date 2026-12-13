@@ -6,6 +6,45 @@ A JavaScript library for reading Gregorian and Chinese lunar dates in **traditio
 
 [中文说明](#中文说明) · [Two-line example](examples/today.mjs) · [Language rules](src/grammar.js) · [Tests](test/calendar.test.js)
 
+![2027 年 2 月 6 日，农历正月初一。Onon Sonin Sans 竖排公历、星期、农历。](https://raw.githubusercontent.com/TsogdelgerBalnuud/calendar-mongol/main/demo/onon-2027-02-06.png)
+
+*6 February 2027 in Beijing · First day of the Chinese lunar year · Rendered with Onon Sonin Sans 0.21*
+
+## Quick start
+
+Install the current GitHub source with npm. Each release also works as a local tarball built with `npm pack`.
+
+```sh
+npm install https://github.com/TsogdelgerBalnuud/calendar-mongol/archive/refs/heads/main.tar.gz
+```
+
+```js
+import { calendarDay, dateText } from 'calendar-mongol'
+
+const { solar, lunar } = calendarDay()
+console.log(solar.text)
+console.log(dateText(lunar, { fields: ['month', 'day'] }))
+```
+
+Call once per refresh so both dates refer to the same instant. Pass a Beijing civil date such as `'2027-02-06'`, a JavaScript Date or Unix milliseconds to display a specific day. For the full lunar year, month and day use `lunar.text`.
+
+### Browser typography
+
+For a browser project with a CSS bundler, use the optional stylesheet and a container such as `<div id="dates"></div>`. The stylesheet prefers a local **Onon Sonin Sans** face, then Noto Sans Mongolian and Mongolian Baiti. The npm package contains no fonts and makes no font downloads.
+
+```js
+import { calendarLines, forDisplay } from 'calendar-mongol'
+import 'calendar-mongol/style.css'
+
+const original = calendarLines('2027-02-06').join('\n')
+const dates = document.querySelector('#dates')
+dates.classList.add('calendar-mongol')
+dates.lang = 'mn-Mong-CN'
+dates.textContent = forDisplay(original, 'legacy')
+```
+
+Use `original` for copying and storage. The default `legacy` profile adjusts selected suffix separators for display. Choose `standard` to display the original code points. Override `--calendar-mongol-font` in your project to select a different font independently of the profile.
+
 ## Why do date labels need grammar?
 
 A calendar may put the month and day in separate columns. A compact header may read them as one phrase. In the second layout, the month takes a genitive ending. Here is the same Chinese lunar date in both layouts, using 6 February 2027 in Beijing.
@@ -21,7 +60,7 @@ The day keeps its internal ending. The library changes the final unit of the mon
 
 ## Run from the repository
 
-Use Node.js 18 or newer and npm. The repository is named `calendar-mongol`. The JavaScript package keeps its original name, `rili-mongol`, so existing imports keep working.
+Use Node.js 18 or newer and npm. The public package is `calendar-mongol`. Projects using the original local `rili-mongol` archive can keep that dependency or update their imports when migrating.
 
 ```sh
 npm ci
@@ -31,18 +70,6 @@ npm run check
 ```
 
 The last command runs the tests and TypeScript checks, then builds `dist/蒙古文日历.html` and `dist/rili.browser.js`. Open the HTML file in a browser for the offline demo. The script exports the global `Rili` when loaded as a classic script.
-
-### Show just two dates
-
-```js
-import { calendarDay, dateText } from 'rili-mongol'
-
-const { solar, lunar } = calendarDay()
-console.log(solar.text)
-console.log(dateText(lunar, { fields: ['month', 'day'] }))
-```
-
-Call once per refresh so both dates refer to the same instant. Pass a Beijing civil date such as `'2027-02-06'`, a JavaScript Date or Unix milliseconds to display a specific day. For the full lunar year, month and day use `lunar.text`. To consume the library from another project, run `npm pack` here and install the resulting local tarball there.
 
 ### Preserve the source text
 
@@ -62,7 +89,9 @@ Use UTF-8. Keep U+180E, the free variation selectors and the original spacing. F
 - 农历年按正月初一切换。北京时间 2027 年 2 月 4 日立春，2 月 5 日为十二月廿九，6 日为正月初一，7 日为初二。闰月示例可用 2025 年 7 月 25 日的闰六月初一。
 - 文字校对以纸历使用习惯和人工确认的例句为依据。发现差异时，请提供公历日期、显示方式、预期文字与实际文字。涉及不可见字符时，请附 Unicode 码位。
 
-仓库名为 `calendar-mongol`，沿用 v1.0.0 的包名 `rili-mongol`。在仓库目录执行 `npm ci` 和 `npm run check`，打开 `dist/蒙古文日历.html` 即可离线使用。
+新项目使用 `calendar-mongol`。原先安装 `rili-mongol` 本地包的项目可以继续照常使用，迁移时再改导入名。用源码构建时，在仓库目录执行 `npm ci` 和 `npm run check`，打开 `dist/蒙古文日历.html` 即可离线使用。
+
+网页样式默认优先使用本机的 Onon Sonin Sans。离线示例自带 Noto 作为备用。网页可单独切换字体与词尾显示方式。兼容分写只用于显示，复制按钮保留原始 UTF-8、选形符和词尾控制符。只需要日期文字时可以省略样式表。
 
 ## Credits and license
 
@@ -73,4 +102,5 @@ The project combines human review of traditional Mongolian calendar terminology 
 The original project code, lexicon and reviewed examples are distributed under the [MIT License](LICENSE). The following third-party components retain their own notices.
 
 - Calendar engine · [tyme4ts by 6tail](https://github.com/6tail/tyme4ts) · [MIT notice](demo/TYME-LICENSE.txt)
-- Demo typeface · Noto Sans Mongolian · [SIL Open Font License 1.1](demo/NOTO-OFL.txt)
+- Screenshot · [Onon Sonin Sans](https://font.onon.cn/) by iMit & Onon, rendered locally. The Onon font file is not distributed.
+- Offline fallback · Noto Sans Mongolian · [SIL Open Font License 1.1](demo/NOTO-OFL.txt)

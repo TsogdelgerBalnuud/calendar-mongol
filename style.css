@@ -1,0 +1,8 @@
+/* Optional browser styling. Uses fonts available to the host, without network requests. */
+.calendar-mongol {
+  font-family: var(--calendar-mongol-font, "Onon Sonin Sans", "OnonSoninSans", "Noto Sans Mongolian", "Mongolian Baiti", sans-serif);
+  writing-mode: vertical-lr;
+  text-orientation: mixed;
+  letter-spacing: normal;
+  white-space: pre-line;
+}
