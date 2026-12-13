@@ -85,10 +85,17 @@ export function withLabel(key, content, mode='inline') {
   return w['label.'+key]+(mode==='column'?'\n':' ')+content
 }
 
-// Display adapter only for fonts expecting legacy U+202F separated suffixes.
-// The vowel separator in e.g. ᠰᠠᠷ᠎ᠠ and all user-provided FVS stay intact.
+// Render only. Keep the input for copying, storage and comparison.
 export function forDisplay(text, profile='legacy') {
   if (profile==='standard') return text
-  if (profile!=='legacy') throw new RangeError('Invalid font profile')
-  return text.replace(/\u180E(ᠶᠢᠨ|ᠦᠨ|ᠤᠨ|ᠤ|ᠦ|ᠲᠦ)(?![\u180B-\u180F\u1820-\u18AA])/gu,'\u202F$1')
+  if (profile!=='legacy' && profile!=='onon') throw new RangeError('Invalid font profile')
+  // Only the suffix separator changes. Keep the vowel separator in ᠰᠠᠷ᠎ᠠ.
+  const spaced=text.replace(/\u180E(ᠶᠢᠨ|ᠦᠨ|ᠤᠨ|ᠤ|ᠦ|ᠲᠦ)(?![\u180B-\u180F\u1820-\u18AA])/gu,'\u202F$1')
+  if (profile==='legacy') return spaced
+  // Onon Sonin Sans 0.21 shows a boxed FVS3 in "eight". Its default I
+  // already has the requested form. Its final GA also defaults to the
+  // feminine form in these two words, whereas FVS2 renders a dotted GA.
+  return spaced
+    .replace(/(^|[^\u180B-\u18AA])ᠨᠠᠢ\u180D(ᠮᠠᠨ|ᠮᠠᠳᠤᠭᠠᠷ)(?![\u180B-\u18AA])/gu,'$1ᠨᠠᠢ$2')
+    .replace(/(^|[^\u180B-\u18AA])(ᠪᠢᠯᠢᠭ|ᠪᠢᠴᠢᠭ)\u180C(?![\u180B-\u18AA])/gu,'$1$2')
 }

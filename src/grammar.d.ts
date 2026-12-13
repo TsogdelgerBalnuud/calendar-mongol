@@ -22,5 +22,6 @@ export function monthName(n: number, kind?: 'solar'|'lunar', leap?: boolean): st
 export function dateText(parts: DateParts, options?: DateLayout): string
 export function withWeek(date: string, week: string, options?: {first?:boolean; separator?:string}): string
 export function withLabel(key:'lunar'|'solar'|'term', content:string, mode?:'inline'|'column'|'hidden'): string
-export function forDisplay(text:string, profile?:'legacy'|'standard'): string
+/** Use the original text for storage and copying. Onon targets Sonin Sans 0.21. */
+export function forDisplay(text:string, profile?:'legacy'|'standard'|'onon'): string
 export function checkedIndex(n:number,size:number):number
