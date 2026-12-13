@@ -4,15 +4,67 @@ import {readFileSync} from 'node:fs'
 import {SolarDay} from 'tyme4ts'
 import {calendarDay as day,calendarLines,beijingDate,fromSolarDay,words,dateText,unit,
   cycleName,monthName,asGenitive,weekdayName,withLabel,withWeek,forDisplay} from '../src/index.js'
-const reference=JSON.parse(readFileSync(new URL('./approved.json',import.meta.url),'utf8'))
+// The original paper-calendar transcriptions stay frozen. Apply only the
+// seven documented spelling deltas to the expected strings, never to output.
+const approved=JSON.parse(readFileSync(new URL('./approved.json',import.meta.url),'utf8'))
+const changes=new Map([
+  ['ᠬᠥᠬᠡᠭ\u180Dᠴᠢᠨ','ᠬᠥᠬᠡᠭᠴᠢᠨ'],
+  ['ᠤᠯᠠᠭᠠᠭ\u180Cᠴᠢᠨ','ᠤᠯᠠᠭᠠᠭᠴᠢᠨ'],
+  ['ᠰᠢᠷᠠᠭ\u180Cᠴᠢᠨ','ᠰᠢᠷᠠᠭᠴᠢᠨ'],
+  ['ᠴᠠᠭᠠᠭ\u180Cᠴᠢᠨ','ᠴᠠᠭᠠᠭᠴᠢᠨ'],
+  ['ᠬᠠᠷᠠᠭ\u180Cᠴᠢᠨ','ᠬᠠᠷᠠᠭᠴᠢᠨ'],
+  ['ᠢᠴᠡᠭ\u180Dᠰᠡᠳ','ᠢᠴᠡᠭᠰᠡᠳ'],
+  ['ᠨᠡᠭᠡᠭᠡᠭ\u180Dᠰᠡᠨ','ᠨᠡᠭᠡᠭᠡᠭᠰᠡᠨ']
+])
+const revised=s=>s.replace(/^[^ ]+/u,first=>changes.get(first)??first)
+const reference={
+  ...approved,
+  examples:approved.examples.map(revised),
+  grammar:approved.grammar.map(revised),
+  cycles:approved.cycles.map(row=>row.map(revised)),
+  terms:approved.terms.map(([iso,name])=>[iso,revised(name)])
+}
 const feb=day('2027-02-06'), leap=day('2025-07-25')
 const all=Array.from({length:365},(_,i)=>day(Date.UTC(2027,0,1+i)))
 const md=c=>c.solar.month*100+c.solar.day
 
-test('审校表的五个逐字样例',()=>{
+test('五个历史样例，仅 C 的丁移除一个选形符',()=>{
+  assert.deepEqual(reference.examples,approved.examples.map((s,i)=>i===2?s.replace('\u180C',''):s))
   assert.deepEqual([withWeek(feb.solar.text,feb.week.text), day('2027-02-05').lunar.text,
     feb.lunar.text,dateText(leap.lunar,{fields:['month','day']}),
     day(feb.iso,{longMonth:true}).solar.text],reference.examples)
+})
+test('七项词中 GA 修订，干支日同时保留天干和地支',()=>{
+  assert.equal(reference.cycles.filter((row,i)=>row[0]!==approved.cycles[i][0]).length,30)
+  assert.equal(reference.terms.filter((row,i)=>row[1]!==approved.terms[i][1]).length,2)
+  assert.equal(day('2026-12-13').cycleDay,'ᠴᠠᠭᠠᠭᠴᠢᠨ ᠲᠠᠬᠢᠶ\u180Eᠠ')
+  assert.equal(day('2027-02-05').cycleDay,'ᠬᠥᠬᠡᠭᠴᠢᠨ ᠲᠠᠤᠯᠠᠢ')
+  assert.equal(day('2027-03-06').term.text,'ᠢᠴᠡᠭᠰᠡᠳ ᠬᠥᠳᠡᠯᠬᠦ')
+  assert.equal(day('2027-04-05').term.text,'ᠨᠡᠭᠡᠭᠡᠭᠰᠡᠨ ᠬᠠᠩᠰᠢ')
+  for(const [key,word] of Object.entries(words)) assert.doesNotMatch(word,/ᠭ[\u180C\u180D][ᠴᠰ]/u,key)
+})
+test('Onon 只适配八和两个标题词的字形，保留原始选形符和词尾',()=>{
+  const eight=['solar.month.8','lunar.month.8','lunar.day.8','lunar.day.18','lunar.day.28','nine.8']
+  const titles=['label.lunar','format.lunar','label.calendar']
+  for(const [key,word] of Object.entries(words)) {
+    const legacy=forDisplay(word,'legacy')
+    const onon=forDisplay(word,'onon')
+    assert.equal(forDisplay(word,'standard'),word)
+    if(eight.includes(key)){
+      assert.ok(word.includes('ᠨᠠᠢ\u180Dᠮᠠ'))
+      assert.equal(onon,legacy.replace('\u180D',''))
+    }else if(titles.includes(key)){
+      assert.ok(word.includes('ᠭ\u180C'))
+      assert.equal(onon,legacy.replace('\u180C',''))
+    }else assert.equal(onon,legacy,key)
+    assert.equal(forDisplay(onon,'onon'),onon,key)
+  }
+  const raw=day('2027-02-04').lunar.text
+  assert.ok(raw.endsWith('ᠨᠠᠢ\u180Dᠮᠠᠨ'))
+  assert.ok(forDisplay(raw,'onon').endsWith('ᠨᠠᠢᠮᠠᠨ'))
+  const custom='ᠨᠠᠢ\u180Dᠮᠠᠨᠢ ᠬᠥᠬᠡᠭ\u180Dᠴᠢᠨ ᠪᠤᠳ\u180B ᠹᠦ\u180B ᠲᠠᠬᠢᠶ\u180Eᠠ'
+  assert.equal(forDisplay(custom,'onon'),custom)
+  assert.throws(()=>forDisplay('','other'))
 })
 test('12 种显示样例，按修饰关系选格，重排整组不改词形',()=>{
   const s=feb.solar,l=feb.lunar
