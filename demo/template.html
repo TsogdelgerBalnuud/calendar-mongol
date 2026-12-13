@@ -163,13 +163,13 @@ body[data-font="noto"] .mn,body[data-font="noto"] #copytext{font-family:PaperMon
 <label><input id="long" type="checkbox">完整月名</label>
 <label><input id="first" type="checkbox">星期在前</label>
 </div>
-<button id="copy" type="button" title="复制定稿编码，按当前选项排列">复制蒙古文</button></div>
+<button id="copy" type="button" title="复制当前版本的词库原文，按当前选项排列">复制蒙古文</button></div>
 <div id="copynote" aria-live="polite"></div>
 <textarea id="copytext" lang="mn-Mong-CN" aria-label="待复制的蒙古文" readonly hidden></textarea>
 <div class="examples">示例<button data-date="2027-02-04">立春</button><button data-date="2027-02-06">春节</button><button data-date="2025-07-25">闰六月</button><button data-date="2028-01-26">猴年</button></div>
 <div class="display-options">
-<label>蒙文字体<select id="font"><option value="auto">Onon 优先</option><option value="noto">Noto Sans Mongolian</option></select></label>
-<label>词尾显示<select id="profile"><option value="legacy">兼容分写</option><option value="standard">原始编码</option></select></label>
+<label>蒙文字体<select id="font"><option value="auto">Onon 优先</option><option value="noto">Noto Sans Mongolian 3.002</option></select></label>
+<label>字形显示<select id="profile"><option value="auto">随字体调整</option><option value="legacy">仅兼容分写</option><option value="standard">原始编码</option></select></label>
 <span id="font-status" role="status"></span>
 </div>
 </main>
@@ -195,7 +195,9 @@ function fit(){
 function col(title,value,kind=''){
  const c=document.createElement('div'), cap=document.createElement('span'), line=document.createElement('i'), box=document.createElement('div'), t=document.createElement('div');
  c.className='col '+kind;cap.className='cap';cap.textContent=title;line.className='rule';box.className='space';
- t.className='mn';t.lang='mn-Mong-CN';t.textContent=Rili.forDisplay(value,$('profile').value);
+ const profile=$('profile').value;
+ const byFont=document.body.dataset.font==='onon'?'onon':'standard';
+ t.className='mn';t.lang='mn-Mong-CN';t.textContent=Rili.forDisplay(value,profile==='auto'?byFont:profile);
  box.append(t);c.append(cap,line,box);$('columns').append(c);
 }
 function draw(date=iso){
@@ -259,7 +261,7 @@ async function chooseFont(){
  if(choice!==$('font').value)return;
  document.body.dataset.font=onon?'onon':'noto';
  $('font-status').textContent=onon?'Onon Sonin Sans':(choice==='auto'?'本机未加载 Onon，使用 Noto Sans Mongolian':'Noto Sans Mongolian');
- fit();
+ draw();
  if(document.fonts){await document.fonts.ready;fit()}
 }
 $('profile').onchange=()=>draw();
