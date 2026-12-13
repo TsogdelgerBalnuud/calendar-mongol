@@ -1,4 +1,4 @@
-import { calendarDay, dateText } from 'rili-mongol'
+import { calendarDay, dateText } from 'calendar-mongol'
 
 // Omit the argument for today in Beijing. Pass YYYY-MM-DD for a fixed date.
 const { solar, lunar } = calendarDay(process.argv[2])
