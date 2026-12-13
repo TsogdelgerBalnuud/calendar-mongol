@@ -113,6 +113,15 @@ label:has(:disabled){opacity:.48}
 @media(max-width:600px){.controls{gap:9px 12px}.toolbar{gap:10px}.examples{margin:0 4px}.controls label{gap:5px}#copy{font-size:13px}}
 @media print{body{background:#fff}nav,.toolbar,.examples,#copytext,#copynote{display:none}main{margin:0 auto;width:100%}.paper{box-shadow:none}.paper, .mn{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
+<style>
+@font-face{font-family:CalendarOnon;src:local("Onon Sonin Sans"),local("OnonSoninSans");font-display:swap}
+.mn,#copytext{font-family:CalendarOnon,PaperMongol,"Noto Sans Mongolian",sans-serif}
+body[data-font="noto"] .mn,body[data-font="noto"] #copytext{font-family:PaperMongol,"Noto Sans Mongolian",sans-serif}
+.display-options{display:flex;gap:12px 22px;flex-wrap:wrap;align-items:center;color:var(--faint);font-size:13px;margin:18px 0}
+.display-options label{display:flex;align-items:center;gap:8px}
+.display-options select{height:32px;color:var(--ink);padding:0 6px;font-size:13px}
+@media print{.display-options{display:none}}
+</style>
 </head>
 <body>
 <main>
@@ -158,6 +167,11 @@ label:has(:disabled){opacity:.48}
 <div id="copynote" aria-live="polite"></div>
 <textarea id="copytext" lang="mn-Mong-CN" aria-label="待复制的蒙古文" readonly hidden></textarea>
 <div class="examples">示例<button data-date="2027-02-04">立春</button><button data-date="2027-02-06">春节</button><button data-date="2025-07-25">闰六月</button><button data-date="2028-01-26">猴年</button></div>
+<div class="display-options">
+<label>蒙文字体<select id="font"><option value="auto">Onon 优先</option><option value="noto">Noto Sans Mongolian</option></select></label>
+<label>词尾显示<select id="profile"><option value="legacy">兼容分写</option><option value="standard">原始编码</option></select></label>
+<span id="font-status" role="status"></span>
+</div>
 </main>
 <script>/*BUNDLE*/</script>
 <script>
@@ -181,7 +195,7 @@ function fit(){
 function col(title,value,kind=''){
  const c=document.createElement('div'), cap=document.createElement('span'), line=document.createElement('i'), box=document.createElement('div'), t=document.createElement('div');
  c.className='col '+kind;cap.className='cap';cap.textContent=title;line.className='rule';box.className='space';
- t.className='mn';t.lang='mn-Mong-CN';t.textContent=Rili.forDisplay(value);
+ t.className='mn';t.lang='mn-Mong-CN';t.textContent=Rili.forDisplay(value,$('profile').value);
  box.append(t);c.append(cap,line,box);$('columns').append(c);
 }
 function draw(date=iso){
@@ -233,7 +247,24 @@ $('copy').onclick=async()=>{
 for(const id of ['parts','joined'])$(id).onclick=()=>{
  joined=id==='joined';$('parts').setAttribute('aria-pressed',String(!joined));$('joined').setAttribute('aria-pressed',String(joined));draw()
 };
-draw();window.addEventListener('resize',fit);if(document.fonts)document.fonts.ready.then(fit);
+async function chooseFont(){
+ const choice=$('font').value;
+ let onon=false;
+ if(choice==='auto'&&document.fonts){
+  try {
+   const faces=await document.fonts.load('36px CalendarOnon','ᠭ');
+   onon=faces.some(f=>f.status==='loaded');
+  }catch{ /* The offline demo includes Noto for devices without Onon. */ }
+ }
+ if(choice!==$('font').value)return;
+ document.body.dataset.font=onon?'onon':'noto';
+ $('font-status').textContent=onon?'Onon Sonin Sans':(choice==='auto'?'本机未加载 Onon，使用 Noto Sans Mongolian':'Noto Sans Mongolian');
+ fit();
+ if(document.fonts){await document.fonts.ready;fit()}
+}
+$('profile').onchange=()=>draw();
+$('font').onchange=chooseFont;
+draw();window.addEventListener('resize',fit);chooseFont();
 })();
 </script>
 </body></html>
