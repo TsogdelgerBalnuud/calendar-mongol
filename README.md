@@ -10,6 +10,14 @@ A JavaScript library for reading Gregorian and Chinese lunar dates in **traditio
 
 *6 February 2027 in Beijing · First day of the Chinese lunar year · Rendered with Onon Sonin Sans 0.21*
 
+### 分栏示例 · Separate columns
+
+同一天的分栏版使用 Onon Sonin Sans 0.21。星期选「传统一」，勾选「加星期单位」「纸历附项」「完整月名」，保留星期在公历日之后。
+
+![2027 年 2 月 6 日分栏版，公历和农历年月日分列，显示传统星期、干支日和月相（朔），附完整选项栏。](https://raw.githubusercontent.com/TsogdelgerBalnuud/calendar-mongol/main/demo/onon-2027-02-06-columns.png)
+
+*The same date in nine columns, with the full month name, a traditional weekday name, the sexagenary day and the new moon.*
+
 ## Quick start
 
 Install the current GitHub source with npm. Each release also works as a local tarball built with `npm pack`.
