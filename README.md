@@ -20,11 +20,13 @@ A JavaScript library for reading Gregorian and Chinese lunar dates in **traditio
 
 ## Quick start
 
-Install the current GitHub source with npm. Each release also works as a local tarball built with `npm pack`.
+Install the current source directly from GitHub. To pin a particular revision, replace `refs/heads/main` with its full commit ID.
 
 ```sh
 npm install https://github.com/TsogdelgerBalnuud/calendar-mongol/archive/refs/heads/main.tar.gz
 ```
+
+For offline use, run `npm pack` in this source tree and keep the resulting archive with your project. Install it with `npm install ./calendar-mongol-1.1.1.tgz` when Tyme 1.5.6 is available locally.
 
 ```js
 import { calendarDay, dateText } from 'calendar-mongol'
@@ -48,10 +50,11 @@ const original = calendarLines('2027-02-06').join('\n')
 const dates = document.querySelector('#dates')
 dates.classList.add('calendar-mongol')
 dates.lang = 'mn-Mong-CN'
-dates.textContent = forDisplay(original, 'legacy')
+// For Onon Sonin Sans 0.21. Use 'standard' for Noto Sans Mongolian 3.002.
+dates.textContent = forDisplay(original, 'onon')
 ```
 
-Use `original` for copying and storage. The default `legacy` profile adjusts selected suffix separators for display. Choose `standard` to display the original code points. Override `--calendar-mongol-font` in your project to select a different font independently of the profile.
+Use `original` for copying and storage. The default `legacy` profile adjusts selected suffix separators for display. The `onon` profile also handles the numeral eight and two word-final GA forms for Onon Sonin Sans 0.21. Choose `standard` to display the original code points. The demo detects the local font and chooses the profile automatically. Override `--calendar-mongol-font` in your project to select a different font independently of the profile.
 
 ## Why do date labels need grammar?
 
@@ -85,7 +88,7 @@ Use UTF-8. Keep U+180E, the free variation selectors and the original spacing. F
 
 ## Validation
 
-- Five reviewed date expressions are compared character for character against [reference strings](test/approved.json). Other cases include 12 grammatical layouts, three sets of weekday names and 60 sexagenary combinations.
+- The [historical references](test/approved.json) stay unchanged. Tests apply seven explicit spelling corrections to expected values. Of the five original examples only C changes, by one selector. Other cases include 12 grammatical layouts, three sets of weekday names and 60 sexagenary combinations.
 - Continuity checks cover 2,557 days from 2024 through 2030. This checks transitions and does not imply individual human review of all 2,557 dates.
 - The 2027 tests use the [Hong Kong Observatory conversion table](https://www.hko.gov.hk/tc/gts/time/calendar/text/files/T2027c.txt) and [US Naval Observatory moon phases](https://aa.usno.navy.mil/calculated/moon/phases?year=2027). They cover the lunar year boundary, 24 solar terms and 49 principal moon phases in Beijing time.
 
@@ -100,6 +103,26 @@ Use UTF-8. Keep U+180E, the free variation selectors and the original spacing. F
 新项目使用 `calendar-mongol`。原先安装 `rili-mongol` 本地包的项目可以继续照常使用，迁移时再改导入名。用源码构建时，在仓库目录执行 `npm ci` 和 `npm run check`，打开 `dist/蒙古文日历.html` 即可离线使用。
 
 网页样式默认优先使用本机的 Onon Sonin Sans。离线示例自带 Noto 作为备用。网页可单独切换字体与词尾显示方式。兼容分写只用于显示，复制按钮保留原始 UTF-8、选形符和词尾控制符。只需要日期文字时可以省略样式表。
+
+### 1.1.1 字形修订
+
+[GB/T 25914—2023 表 B.21](https://hiimor.com/zip/GB_T25914-2023.pdf#page=71) 区分阳性、阴性词中 ᠭ 接辅音时的默认形。新版保留原字母和空格，七个词均按上下文选形。用例见[词典](https://mongoltoli.mn/dictionary/detail/95126)、[干支日历](https://calendar.gmobile.mn/2025/v/?month=1)、[惊蛰](https://en.wikipedia.org/wiki/Jingzhe)与[清明](https://hiimor.com/blog/9029)。
+
+| 词条 | 新版原文 | 词中 ᠭ 后的改动 |
+| --- | --- | --- |
+| 乙 | ᠬᠥᠬᠡᠭᠴᠢᠨ | 移除 U+180D |
+| 丁 | ᠤᠯᠠᠭᠠᠭᠴᠢᠨ | 移除 U+180C |
+| 己 | ᠰᠢᠷᠠᠭᠴᠢᠨ | 移除 U+180C |
+| 辛 | ᠴᠠᠭᠠᠭᠴᠢᠨ | 移除 U+180C |
+| 癸 | ᠬᠠᠷᠠᠭᠴᠢᠨ | 移除 U+180C |
+| 惊蛰 | ᠢᠴᠡᠭᠰᠡᠳ ᠬᠥᠳᠡᠯᠬᠦ | 移除 U+180D |
+| 清明 | ᠨᠡᠭᠡᠭᠡᠭᠰᠡᠨ ᠬᠠᠩᠰᠢ | 移除 U+180D |
+
+这七项是跨字体修订，历史定稿保存在 `test/approved.json`。2027 年 2 月 6 日的农历例句 C 中只有「丁」的选形符发生变化。新版文字与图样需另行校对。其他程序若把历史测试文件用作当前词库，请改读 `words` 或 `locale.json`。
+
+- Noto Sans Mongolian 3.002 用 `forDisplay(text, 'standard')`。Onon Sonin Sans 0.21 用 `forDisplay(text, 'onon')`，显示时兼容分写，避免「八」字出现 FVS3 方框，并让「农历」「日历」两个词的末尾 ᠭ 使用该字体的默认阴性形。兼容转换只匹配相关整词，存储及复制始终使用转换前的文字。
+- 离线页默认「随字体调整」。手动选择「原始编码」或「仅兼容分写」可检查字体原有行为。已有程序的 `forDisplay(text)` 仍等同于 `legacy`，仅兼容分写。
+- 完整干支用 `const d = calendarDay('2026-12-13')` 的 `d.cycleDay`。需要「日」单位时使用 `[d.cycleDay, words['unit.day']].join(' ')`，从包中导入 `words`。这一天的完整结果是 ᠴᠠᠭᠠᠭᠴᠢᠨ ᠲᠠᠬᠢᠶ᠎ᠠ ᠡᠳᠦᠷ。截取第一个词会丢失地支。
 
 ## Credits and license
 
