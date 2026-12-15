@@ -1,0 +1,97 @@
+@font-face{font-family:Onon;src:local("Onon Sonin Sans"),local("OnonSoninSans")}
+@font-face{font-family:Noto;src:url("NOTO_DATA") format("truetype")}
+:root{--ink:#1c4038;--muted:#6b6956;--warm:#b43922;--paper:#fffdf5;--line:#ddd3ba;--song:"Songti SC","Noto Serif CJK SC",serif}
+*{box-sizing:border-box}
+body{margin:0;background:#f1ecdf;color:var(--ink);font:15px/1.5 -apple-system,"PingFang SC",sans-serif}
+main{max-width:1188px;margin:auto;padding:30px 24px 40px}
+header,nav,section,footer,.headline,.calendar,label{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer,.headline{justify-content:space-between}
+h1,h2{margin:0;font:700 29px/1.2 var(--song);letter-spacing:.09em}
+h1 small{font:500 15px/1 -apple-system,"PingFang SC",sans-serif;color:var(--muted);border-left:1px solid #b9ad91;margin-left:6px;padding-left:14px;vertical-align:middle}
+button,input,select,textarea{font:inherit;color:inherit}
+button,input[type=date],select{min-width:0;border:1px solid #cbbfa4;background:#fffaf0;border-radius:6px;padding:7px 12px;cursor:pointer;min-height:39px}
+button:disabled{opacity:.48;cursor:default}
+button:enabled:hover,select:hover{background:#e6ebdd}
+:focus-visible{outline:2px solid #226459;outline-offset:2px}
+nav{gap:6px}nav button{min-width:40px}
+#prev,#next{font:24px/1 system-ui}
+#date{font-variant-numeric:tabular-nums;font-weight:500}
+#now[aria-pressed=true],#copy{color:#fff;background:var(--ink);border-color:var(--ink)}
+#copy{margin-left:auto}#copy:hover{background:#30574d}
+#tools{margin:19px 0 16px;gap:18px;font-size:14px}
+label{gap:7px;cursor:pointer}
+input[type=checkbox]{width:17px;height:17px;accent-color:var(--ink);margin:0;cursor:pointer}
+select{max-width:100%}#font{width:195px}
+article{border:1px solid #cfc4a8;outline:1px solid #ded6bd;outline-offset:-9px;box-shadow:0 12px 30px #5145200b;background:var(--paper);padding:22px 34px 23px}
+.headline{border-bottom:1.5px solid var(--ink);padding:0 5px 14px;position:relative}
+.calendar{gap:18px;flex-wrap:nowrap}
+#day{font:normal 76px/1.15 Georgia,"Songti SC",serif;color:var(--warm);letter-spacing:-.05em;min-width:1ch}
+#month{color:var(--muted);font-variant-numeric:tabular-nums;font-size:15px}
+#lunar{font:600 20px/1.35 var(--song);margin-top:6px}
+.art{height:87px;flex:1 1 195px;max-width:195px;min-width:0;color:#4e7164}
+@media(min-width:786px){.headline{flex-wrap:nowrap}.calendar,.title{flex-shrink:0}}
+.title{text-align:right}h2{font-size:26px;letter-spacing:.12em}
+#range{font-size:13px;color:var(--muted);margin-top:7px;font-variant-numeric:tabular-nums}
+#grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));margin:21px 0;--size:34px}
+.slot{cursor:pointer;position:relative;display:grid;justify-items:center;align-items:start;grid-template-rows:27px 32px 1fr auto auto auto;gap:0;min-width:0;padding:4px 0 7px;border:0;background:transparent;border-radius:0}
+.slot+.slot{border-left:1px solid var(--line)}
+.slot:enabled:hover{background:#f6f1e4}
+.slot[aria-pressed=true]{background:#edf1e6;box-shadow:inset 0 2px #286251}
+.slot time{font:500 15px/1.5 -apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#676352}
+.cn{font:600 18px/1.2 var(--song);letter-spacing:.055em}
+.mn{display:block;writing-mode:vertical-lr;text-orientation:sideways;white-space:pre;letter-spacing:normal;font:normal var(--size)/1.35 Noto,sans-serif}
+[data-font=onon] .mn{font-family:Onon,Noto,sans-serif}
+.name{margin:10px 0 18px}
+.rule{margin:0 0 15px;height:1px;width:26px;background:currentColor;opacity:.55}
+.good{color:#197153}.bad{color:var(--warm)}
+.luck{font-size:calc(var(--size) * .89);min-height:1.63em}
+.badge{display:block;font-size:16px;margin-top:9px}
+#grid.mono .cn{display:none}
+#grid.mono .slot{grid-template-rows:27px 1fr auto auto}
+footer{border-top:1px solid #d6caaa;padding:15px 5px 0;font-size:14px;font-variant-numeric:tabular-nums;gap:5px}
+#detail strong{margin-right:14px;font-weight:600}
+#profile,.meta{font-size:13px;color:var(--muted)}
+#samples{font-size:14px;gap:14px;margin-top:18px;color:var(--muted)}
+#samples button{min-height:0;font:inherit;color:var(--ink);padding:3px 0;background:none;border:0;border-bottom:1px solid #aeaa92;border-radius:0}
+#samples button:hover,#samples button[aria-current=date]{color:var(--warm);border-color:var(--warm)}
+.meta{margin-left:auto}
+#message{margin-top:10px;font-size:14px}
+textarea{width:100%;margin-top:10px;font-size:24px;font-family:Noto,sans-serif}
+@media(max-width:950px){
+  main{padding:22px 14px}article{padding:18px 22px}
+  .art{max-width:145px}
+  #grid{--size:30px}
+  #tools{gap:12px}.slot time{font-size:13px}.cn{font-size:16px}
+}
+@media(max-width:785px){
+  .art{display:none}
+  #grid{grid-template-columns:repeat(6,minmax(0,1fr));row-gap:24px}
+  .slot:nth-child(7){border-left:none}
+  .slot:nth-child(n+7):before{content:"";height:1px;position:absolute;top:-12px;left:-1px;right:0;background:var(--line)}
+  #tools{gap:10px 14px}#font{width:173px}
+  .meta{width:100%;margin:0}
+}
+@media(max-width:690px){
+  #font{order:4;flex:1 1 calc(100% - 125px);width:0;min-width:0}#copy{order:5}
+}
+@media(max-width:590px){
+  main{padding:16px 8px 24px}
+  header,section{padding:0 5px}
+  h1{font-size:24px}nav{width:100%;flex-wrap:nowrap}#date{flex:auto;width:120px}
+  #tools{margin-top:10px;font-size:13px;gap:8px 12px}#tools select{padding:5px}
+  article{padding:16px 15px;outline-offset:-6px}
+  .headline{padding:0 3px 10px;gap:8px}
+  #day{font-size:52px}.calendar{gap:12px}#month{font-size:13px}#lunar{font-size:17px;margin-top:3px}
+  .title{text-align:left;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px;width:100%}
+  #range{margin:0;font-size:11px}h2{font-size:17px;letter-spacing:.04em}
+  #grid{--size:clamp(23px,6.9vw,30px);margin:13px 0}
+  .cn{font-size:14px;letter-spacing:0}.slot time{font-size:12px}
+  .slot{padding:2px 0;grid-template-rows:22px 24px 1fr auto auto auto}
+  .name{margin:4px 0 11px}.rule{margin-bottom:10px;width:18px}
+  .badge{font-size:14px;margin-top:6px}footer{font-size:12px;padding-top:10px}
+  #profile{font-size:11px}#samples{gap:9px;font-size:13px}
+}
+@media(max-width:370px){
+  .slot time{font-size:11px}.cn{font-size:12px}#tools{gap:8px}
+  #grid{--size:22px}#tools label{gap:4px}.meta{font-size:12px}
+}
