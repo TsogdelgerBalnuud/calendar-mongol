@@ -26,7 +26,7 @@ Install the current source directly from GitHub. To pin a particular revision, r
 npm install https://github.com/TsogdelgerBalnuud/calendar-mongol/archive/refs/heads/main.tar.gz
 ```
 
-For offline use, run `npm pack` in this source tree and keep the resulting archive with your project. Install it with `npm install ./calendar-mongol-1.1.1.tgz` when Tyme 1.5.6 is available locally.
+For offline use, run `npm pack` in this source tree and keep the resulting archive with your project. Install it with `npm install ./calendar-mongol-1.2.0.tgz` when Tyme 1.5.6 is available locally.
 
 ```js
 import { calendarDay, dateText } from 'calendar-mongol'
@@ -37,6 +37,33 @@ console.log(dateText(lunar, { fields: ['month', 'day'] }))
 ```
 
 Call once per refresh so both dates refer to the same instant. Pass a Beijing civil date such as `'2027-02-06'`, a JavaScript Date or Unix milliseconds to display a specific day. For the full lunar year, month and day use `lunar.text`.
+
+### 每日方位 · Daily directions
+
+The optional `calendar-mongol/directions` entry reads five traditional almanac directions from Tyme 1.5.6. A separate [Mongolian lexicon](src/direction-words.js) supplies the twelve direction forms and five labels. Date-only apps can keep their existing imports.
+
+```js
+import { calendarDay } from 'calendar-mongol'
+import { directions } from 'calendar-mongol/directions'
+
+const day = calendarDay('2027-02-06')
+const { rows } = directions(day.iso, { style: 'exact', font: 'onon' })
+const original = rows.map(r => [r.label.raw, r.value.raw].join(' ')).join('\n')
+const screen = rows.map(r => [r.label.display, r.value.display])
+console.log(original, screen)
+```
+
+![2027 年 2 月 6 日，Onon 竖排的财方、喜方、福方、阳贵方和阴贵方](demo/onon-directions-2027-02-06.png)
+
+Call `directions()` for today in Beijing. Use `fields` to select columns in the order you want. The default style is `short`. With `exact`, the four cardinal directions include 正. The compass point in `row.direction` stays unchanged. Copy `raw` and render `display`. The default font profile is `onon`. Use `standard` for Noto Sans Mongolian.
+
+| Field | 栏名 | 2027-02-06 |
+| --- | --- | --- |
+| `wealth` | 财方 | 西南 |
+| `joy` | 喜方 | 西南 |
+| `fortune` | 福方 | 正东 |
+| `yang` | 阳贵方 | 正西 |
+| `yin` | 阴贵方 | 西北 |
 
 ### Browser typography
 
@@ -103,6 +130,12 @@ Use UTF-8. Keep U+180E, the free variation selectors and the original spacing. F
 新项目使用 `calendar-mongol`。原先安装 `rili-mongol` 本地包的项目可以继续照常使用，迁移时再改导入名。用源码构建时，在仓库目录执行 `npm ci` 和 `npm run check`，打开 `dist/蒙古文日历.html` 即可离线使用。
 
 网页样式默认优先使用本机的 Onon Sonin Sans。离线示例自带 Noto 作为备用。网页可单独切换字体与词尾显示方式。兼容分写只用于显示，复制按钮保留原始 UTF-8、选形符和词尾控制符。只需要日期文字时可以省略样式表。
+
+### 1.2.0 每日方位
+
+从 `calendar-mongol/directions` 导入 `directions`。只要财方和喜方时，调用 `directions(day.iso, { fields: ['wealth', 'joy'] })`。省略 fields 会返回上表五栏。建议和日期共用同一个 day.iso，避免在北京零点跨日。复制用 raw，显示用 display。
+
+空方（ᠬᠣᠭᠣᠰᠤᠨ ᠵᠦᠭ）和不利方、凶方（ᠮᠠᠭᠤ ᠵᠦᠭ）是另外两个已校对的栏名，暂不提供每日计算。五栏接口只使用上游日干返回的方位。
 
 ### 1.1.1 字形修订
 
