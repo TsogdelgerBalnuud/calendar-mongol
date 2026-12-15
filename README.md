@@ -4,7 +4,7 @@
 
 A JavaScript library for reading Gregorian and Chinese lunar dates in **traditional Mongolian** (`mn-Mong-CN`). It supports vertical calendars, short date labels and connected phrases. TypeScript declarations are included.
 
-[中文说明](#中文说明) · [Two-line example](examples/today.mjs) · [Language rules](src/grammar.js) · [Tests](test/calendar.test.js)
+[中文说明](#中文说明) · [十二时辰](#十二时辰) · [Two-line example](examples/today.mjs) · [Language rules](src/grammar.js) · [Tests](test/calendar.test.js)
 
 ![2027 年 2 月 6 日，农历正月初一。Onon Sonin Sans 竖排公历、星期、农历。](https://raw.githubusercontent.com/TsogdelgerBalnuud/calendar-mongol/main/demo/onon-2027-02-06.png)
 
@@ -26,7 +26,7 @@ Install the current source directly from GitHub. To pin a particular revision, r
 npm install https://github.com/TsogdelgerBalnuud/calendar-mongol/archive/refs/heads/main.tar.gz
 ```
 
-For offline use, run `npm pack` in this source tree and keep the resulting archive with your project. Install it with `npm install ./calendar-mongol-1.2.0.tgz` when Tyme 1.5.6 is available locally.
+For offline use, run `npm pack` in this source tree and keep the resulting archive with your project. Install it with `npm install ./calendar-mongol-1.3.0.tgz` when Tyme 1.5.6 is available locally.
 
 ```js
 import { calendarDay, dateText } from 'calendar-mongol'
@@ -64,6 +64,35 @@ Call `directions()` for today in Beijing. Use `fields` to select columns in the 
 | `fortune` | 福方 | 正东 |
 | `yang` | 阳贵方 | 正西 |
 | `yin` | 阴贵方 | 西北 |
+
+### 十二时辰
+
+The optional `calendar-mongol/hours` entry provides the twelve traditional two-hour periods and their almanac ratings. Tyme 1.5.6 calculates the stem, branch and rating. The [Mongolian terms](src/hour-words.js) and [display options](src/hours.d.ts) are separate from the calculation.
+
+```js
+import { calendarDay } from 'calendar-mongol'
+import { hours, currentHour } from 'calendar-mongol/hours'
+
+const instant = new Date('2027-02-05T23:00:00+08:00')
+const day = calendarDay(instant)
+const now = currentHour(instant)
+console.log(day.iso, now.tableIso, now.row.cycle) // 2027-02-05 2027-02-06 戊子
+
+const { rows } = hours(now.tableIso)
+const selected = rows[now.row.index]
+console.log(selected.label.display, selected.luck.display)
+const original = rows.map(r => r.label.raw + ' ' + r.luck.raw).join('\n')
+```
+
+![十二时辰吉凶，2026 年 12 月 13 日汉蒙对照，Onon 竖排试样](demo/onon-hours-2026-12-13.png)
+
+*Onon Sonin Sans · 13 December 2026 · Preview of the composed labels and layout*
+
+`hours(date)` accepts a Beijing calendar date in YYYY-MM-DD format, a Date or Unix milliseconds. The table begins at 23:00 the previous evening and ends at 23:00 on the selected date. Each row includes its start and excludes its end. Both are local times in `Asia/Shanghai`.
+
+`currentHour(instant)` accepts a Date or Unix milliseconds. Both functions use the current instant by default. From 23:00 to midnight the current period belongs to the following day's table. Use `iso` for the calendar header and `tableIso` for the highlighted table.
+
+Both functions default to `{ style: 'cycle', withUnit: true, font: 'onon' }`. Use `style: 'branch'` for shorter names, `withUnit: false` to omit the unit and `font: 'standard'` for Noto. Copy `raw` and render `display`.
 
 ### Browser typography
 
@@ -107,7 +136,7 @@ node examples/today.mjs 2027-02-06
 npm run check
 ```
 
-The last command runs the tests and TypeScript checks, then builds `dist/蒙古文日历.html` and `dist/rili.browser.js`. Open the HTML file in a browser for the offline demo. The script exports the global `Rili` when loaded as a classic script.
+The last command runs the tests and TypeScript checks, then builds `dist/蒙古文日历.html`, `dist/十二时辰吉凶.html` and `dist/rili.browser.js`. Open either HTML file in a browser for an offline demo. The date-only script exports the global `Rili` when loaded as a classic script.
 
 ### Preserve the source text
 
@@ -130,6 +159,14 @@ Use UTF-8. Keep U+180E, the free variation selectors and the original spacing. F
 新项目使用 `calendar-mongol`。原先安装 `rili-mongol` 本地包的项目可以继续照常使用，迁移时再改导入名。用源码构建时，在仓库目录执行 `npm ci` 和 `npm run check`，打开 `dist/蒙古文日历.html` 即可离线使用。
 
 网页样式默认优先使用本机的 Onon Sonin Sans。离线示例自带 Noto 作为备用。网页可单独切换字体与词尾显示方式。兼容分写只用于显示，复制按钮保留原始 UTF-8、选形符和词尾控制符。只需要日期文字时可以省略样式表。
+
+### 1.3.0 十二时辰吉凶
+
+从 `calendar-mongol/hours` 导入 `hours` 和 `currentHour`。查看指定日期的整表可用 `hours('2026-12-13')`。只需此刻的时辰与吉凶时，取 `currentHour().row`。两个入口都可以按需选择完整干支或地支、是否带单位和字体适配方式。
+
+北京时间 2027 年 2 月 5 日 23 点进入 2 月 6 日时辰表的戊子时，公历和中国农历仍为 2 月 5 日、十二月廿九，到零点才显示正月初一。页头取 `iso`，突出当前时辰时用 `tableIso` 和 `row.index`。[边界测试](test/hours.test.js)涵盖春节和跨年。
+
+时辰 ᠴᠠᠭ、吉 ᠰᠠᠢᠨ、凶 ᠮᠠᠭᠤ 三个词已校对。时辰名沿用干支词库自动组合，`label.status` 为 `composed`。组合和版式为试排。在源码目录运行 `npm run demo` 后，打开 `dist/十二时辰吉凶.html` 可以切换日期、查看此刻和复制原文。
 
 ### 1.2.0 每日方位
 
