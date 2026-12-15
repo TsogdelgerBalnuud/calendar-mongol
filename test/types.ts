@@ -21,3 +21,25 @@ directions(Date.now(), {style:'short'})
 directions(result.iso, {fields:['empty']})
 // @ts-expect-error Unsupported font
 directions(result.iso, {font:'legacy'})
+
+import {currentHour, hours, words as hourWords, type HourOptions, type HourResult,
+  type CurrentHourResult, type HourRow} from 'calendar-mongol/hours'
+const hourOptions: HourOptions = {style:'branch', withUnit:false, font:'standard'}
+const table: HourResult = hours(result.iso, hourOptions)
+const current: CurrentHourResult = currentHour(Date.now(), {style:'cycle', font:'onon'})
+const firstHour: HourRow = table.rows[0]
+const hourUnit: string = hourWords.hour
+const luck: '吉'|'凶' = current.row.luck.zh
+const composed: 'composed' = firstHour.label.status
+const approved: 'approved' = currentHour(new Date(), hourOptions).row.luck.status
+hours(new Date())
+hours(Date.now())
+currentHour()
+// @ts-expect-error A calendar date alone cannot identify the current hour
+currentHour(result.iso)
+// @ts-expect-error Unknown label form
+hours(result.iso, {style:'day'})
+// @ts-expect-error The unit switch accepts booleans only
+currentHour(Date.now(), {withUnit:'true'})
+// @ts-expect-error Unsupported font
+hours(result.iso, {font:'legacy'})

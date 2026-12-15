@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>十二时辰吉凶 · 蒙古文日历</title>
+<style>/* STYLE */</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>蒙古文日历 <small>时辰</small></h1>
+    <nav aria-label="选择公历日期">
+      <button id="prev" aria-label="前一天">‹</button>
+      <input type="date" id="date" aria-label="公历日期" min="1901-01-01" max="2099-12-31" value="2026-12-13">
+      <button id="next" aria-label="后一天">›</button>
+      <button id="now" aria-pressed="false">此刻</button>
+    </nav>
+  </header>
+  <section id="tools" aria-label="排版选项">
+    <select id="style" aria-label="时辰写法"><option value="cycle">完整干支</option><option value="branch">只看地支</option></select>
+    <label><input id="unit" type="checkbox" checked>加时辰单位</label>
+    <label><input id="zh" type="checkbox" checked>汉蒙对照</label>
+    <select id="font" aria-label="蒙文字体"><option value="onon">Onon Sonin Sans</option><option value="standard">Noto Sans Mongolian 3.002</option></select>
+    <button id="copy" disabled>复制蒙古文</button>
+  </section>
+  <article aria-label="十二时辰吉凶">
+    <div class="headline">
+      <div class="calendar"><strong id="day"></strong><div><div id="month"></div><div id="lunar"></div></div></div>
+      <!-- ART -->
+      <div class="title"><h2>十二时辰吉凶</h2><div id="range"></div></div>
+    </div>
+    <div id="grid" aria-label="子时至亥时"></div>
+    <footer><div id="detail" aria-live="polite"></div><span id="profile"></span></footer>
+  </article>
+  <section id="samples" aria-label="日期示例">
+    <span>示例</span>
+    <button data-iso="2026-12-13">12 月 13 日</button>
+    <button data-iso="2027-02-04">立春</button>
+    <button data-iso="2027-02-06">正月初一</button>
+    <button data-iso="2027-02-07">初二</button>
+    <span class="meta">Tyme 1.5.6　·　词条已确认，组合与版式为试排</span>
+  </section>
+  <div id="message" role="status"></div>
+  <textarea hidden readonly rows="12" id="spare" aria-label="可复制的蒙古文原文"></textarea>
+</main>
+<script>/* APP */</script>
+</body>
+</html>

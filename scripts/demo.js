@@ -12,3 +12,17 @@ const page=load('demo/template.html').replace('/*FONT*/',()=>css).replace('/*BUN
 mkdirSync('dist',{recursive:true})
 writeFileSync('dist/蒙古文日历.html',page)
 writeFileSync('dist/rili.browser.js','/*!\n'+codeNotices+'*/\n'+code)
+
+// Keep the optional hours page separate from the date-only browser bundle.
+const hours = await build({
+  entryPoints:['demo/hours.js'], bundle:true, write:false, platform:'browser',
+  target:'es2022', minify:true, charset:'utf8'
+})
+const art = load('demo/template.html').match(/<svg class="art"[^]*?<\/svg>/)[0]
+const hoursStyle = load('demo/hours.css').replace('NOTO_DATA','data:font/ttf;base64,'+font)
+const hoursCode = '/*!\n'+codeNotices+'*/\n'+hours.outputFiles[0].text
+const hoursPage = load('demo/hours.html')
+  .replace('<!-- ART -->', () => art)
+  .replace('/* STYLE */', () => '/*\n'+load('demo/NOTO-OFL.txt')+'*/\n'+hoursStyle)
+  .replace('/* APP */', () => hoursCode.replace(/<\/script/gi,'<\\/script'))
+writeFileSync('dist/十二时辰吉凶.html',hoursPage)

@@ -1,6 +1,6 @@
 {
   "name": "calendar-mongol",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "蒙古文日历 · Gregorian and Chinese lunar dates in traditional Mongolian for JavaScript and TypeScript",
   "type": "module",
   "engines": {
@@ -22,6 +22,10 @@
     "./directions": {
       "types": "./src/directions.d.ts",
       "default": "./src/directions.js"
+    },
+    "./hours": {
+      "types": "./src/hours.d.ts",
+      "default": "./src/hours.js"
     }
   },
   "files": [

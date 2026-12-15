@@ -1,6 +1,7 @@
 // Date morphology is intentionally limited to the reviewed vocabulary.
 // The case table has no dependency on Tyme, system language, or the DOM.
 import {words as w} from './words.js'
+import {stems, branches} from './cycle-keys.js'
 export {words, zh} from './words.js'
 
 const keys = {
@@ -26,8 +27,6 @@ export function checkedIndex(n, size) {
   if (!Number.isInteger(n) || n<0 || n>=size) throw new RangeError('Index must be 0..'+(size-1))
   return n
 }
-const stems='jia yi bing ding wu ji geng xin ren gui'.split(' ')
-const branches='zi chou yin mao chen si wu wei shen you xu hai'.split(' ')
 const days='sun mon tue wed thu fri sat'.split(' ')
 export function cycleName(index, use='day') {
   checkedIndex(index,60)
